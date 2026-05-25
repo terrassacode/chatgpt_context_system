@@ -137,3 +137,33 @@ El sistema ya es suficiente.
 El sistema está técnicamente completo.
 
 El valor depende del uso correcto de interaction_id.
+
+## Decision 006 — Introduce token usage measurement system
+
+Status: accepted
+
+A token usage measurement system has been introduced for Neodaemon.
+
+Key elements:
+
+- Source: logs/resource_usage.jsonl
+- Interaction tracking via interaction_id
+- Wrapper script: scripts/ru_interaction.sh
+- Dashboard generation: scripts/export_token_dashboard.py
+- Visualization:
+  - dashboard-v2/tools/token-overview.html
+  - dashboard-v2/tools/resource-usage.html
+- Alerts:
+  - scripts/token_alerts.py
+
+Objective:
+
+- measure real usage;
+- detect noise (events without interaction_id);
+- reduce events_without_interaction_id below 30%;
+- improve observability of token consumption.
+
+Rationale:
+
+The system previously lacked visibility on real usage and interaction grouping, making optimization and debugging difficult.
+
