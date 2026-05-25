@@ -1,64 +1,169 @@
-# 02_DECISIONS
+# 🧠 OpenClaw – Decisiones clave
 
-## Decision 001 — Use GitHub as external versioned context
+## 1. Uso de interaction_id
+
+Decisión:
+Todo evento funcional debe estar asociado a un interaction_id.
+
+Implementación:
+- Se crea scripts/ru_interaction.sh
+- Genera interaction_id automáticamente
+- Llama a ru_event.sh
+
+Motivo:
+Permitir trazabilidad real del consumo por interacción.
+
+---
+
+## 2. Wrapper obligatorio
+
+Decisión:
+Usar ru_interaction.sh como interfaz principal.
+
+Evitar uso directo de:
+scripts/ru_event.sh
+
+Excepciones:
+- logs técnicos internos
+- health checks
+
+Motivo:
+Reducir eventos sin interacción.
+
+---
+
+## 3. Métrica principal de calidad
+
+Decisión:
+Medir calidad del sistema con:
+
+events_without_interaction_id_count / actions_count
+
+Regla:
+- >30% → requiere atención
+- ≤30% → aceptable
+
+Motivo:
+Indica si el sistema es analizable o no.
+
+---
+
+## 4. Tokens estimados (no reales)
+
+Decisión:
+Los tokens se estiman como:
+
+input_chars / 4
+output_chars / 4
+
+Motivo:
+No hay acceso a métricas reales del modelo.
+
+Importante:
+No usar para facturación.
+
+---
+
+## 5. Dashboard sin librerías externas
+
+Decisión:
+No usar:
+- Chart.js
+- librerías externas
+- canvas
+
+Solo:
+- HTML
+- CSS
+- JS simple
+
+Motivo:
+Simplicidad, control y estabilidad.
+
+---
+
+## 6. Nueva vista independiente
+
+Decisión:
+Crear:
+dashboard-v2/tools/token-overview.html
+
+No sobrecargar:
+resource-usage.html
+
+Motivo:
+Separación de responsabilidades.
+
+---
+
+## 7. Logs como fuente de verdad
+
+Decisión:
+Fuente única:
+
+logs/resource_usage.jsonl
+
+Motivo:
+Evitar duplicidad y inconsistencias.
+
+---
+
+## 8. No automatizar de más
+
+Decisión:
+No crear nuevos timers ni servicios.
+
+Motivo:
+Control manual y evitar complejidad innecesaria.
+
+---
+
+## 9. Prioridad actual
+
+Decisión:
+No desarrollar más infraestructura.
+
+Enfocar en:
+- calidad de datos
+- uso correcto del sistema
+
+Motivo:
+El sistema ya es suficiente.
+
+---
+
+## 🧠 Conclusión
+
+El sistema está técnicamente completo.
+
+El valor depende del uso correcto de interaction_id.
+
+## Decision 006 — Introduce token usage measurement system
 
 Status: accepted
 
-ChatGPT will not be treated as the primary long-term memory.
+A token usage measurement system has been introduced for Neodaemon.
 
-GitHub will store the stable project state, key decisions, and restart prompts.
+Key elements:
+
+- Source: logs/resource_usage.jsonl
+- Interaction tracking via interaction_id
+- Wrapper script: scripts/ru_interaction.sh
+- Dashboard generation: scripts/export_token_dashboard.py
+- Visualization:
+  - dashboard-v2/tools/token-overview.html
+  - dashboard-v2/tools/resource-usage.html
+- Alerts:
+  - scripts/token_alerts.py
+
+Objective:
+
+- measure real usage;
+- detect noise (events without interaction_id);
+- reduce events_without_interaction_id below 30%;
+- improve observability of token consumption.
 
 Rationale:
 
-- Long chats can degrade precision.
-- Versioned Markdown files are auditable.
-- A repository creates a stable source of truth outside the chat.
-- New ChatGPT sessions can restart from documented context instead of relying on hidden conversation memory.
+The system previously lacked visibility on real usage and interaction grouping, making optimization and debugging difficult.
 
-## Decision 002 — Verify every write with read-back
-
-Status: accepted
-
-No GitHub write is considered successful until the written file is fetched and read back.
-
-Rationale:
-
-- Apparent permissions may be misleading.
-- Previous tests showed metadata access and apparent push capability, but content writes failed with `403 — Resource not accessible by integration`.
-- Read-back verification prevents false positives.
-
-## Decision 003 — Do not store sensitive information
-
-Status: accepted
-
-The repository must not contain:
-
-- API tokens;
-- passwords;
-- private keys;
-- production secrets;
-- sensitive personal data;
-- confidential company data;
-- medical private data.
-
-Rationale:
-
-The repository is a context and governance layer, not a secrets vault.
-
-## Decision 004 — Prefer concise operational files
-
-Status: accepted
-
-The context files should remain concise, structured, and directly useful for restarting work.
-
-Rationale:
-
-The objective is to reduce context drift, not to create another overloaded memory system.
-
-## Decision 005 — Use `egaracode/chatgpt-context-system` as the working repository
-
-Status: accepted
-
-The previous repository `terrassacode/chatgpt-context-system` is not used for ChatGPT write workflows because content writes failed with `403`.
-
-The repository `egaracode/chatgpt-context-system` is used because write access was validated with `write_test.md` and confirmed by read-back.
